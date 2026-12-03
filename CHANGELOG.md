@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.8](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/compare/v1.6.7...v1.6.8) (2026-12-03)
+
+### :repeat: Chores
+
+* **deps:** update dependency deptrac/deptrac to ^4.7.3 ([e6e7bf9](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/commit/e6e7bf944ae80755e553bdcfb293209b58d2ed7b))
+* **deps:** update lefthook hook images ([bcc49a1](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/commit/bcc49a136f3fc548a3ba518c3364b61b42fcab39))
+
 ## [1.6.7](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/compare/v1.6.6...v1.6.7) (2026-11-28)
 
 ### :repeat: Chores
