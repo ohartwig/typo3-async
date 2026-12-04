@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.6.9](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/compare/v1.6.8...v1.6.9) (2026-12-04)
+
+### :repeat: Chores
+
+* **deps:** update dependency phpstan/phpstan-deprecation-rules to ^2.0.7 ([fe0a91e](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/commit/fe0a91e73d551e29424cb53330cb163cf81e5380))
+
 ## [1.6.8](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/compare/v1.6.7...v1.6.8) (2026-12-03)
 
 ### :repeat: Chores
