@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.6.11](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/compare/v1.6.10...v1.6.11) (2026-12-11)
+
+### :bug: Fixes
+
+* **deps:** update composer packages to ^7.4.26 ([5f0603a](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/commit/5f0603a1d33b13a9797887b9f9ebe18bfd673ac9))
+
 ## [1.6.10](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/compare/v1.6.9...v1.6.10) (2026-12-11)
 
 ### :repeat: Chores
