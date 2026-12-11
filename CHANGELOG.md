@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.10](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/compare/v1.6.9...v1.6.10) (2026-12-11)
+
+### :repeat: Chores
+
+* **deps:** update dependency symfony/dependency-injection to ^7.4.26 ([275d678](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/commit/275d6786ed125d78834acbc7bd1e4d97ccb0a1d3))
+* **deps:** update lefthook hook images ([a434182](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/commit/a434182d34a8d54923b135f2519f4ca0a6bc5d0f))
+
 ## [1.6.9](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/compare/v1.6.8...v1.6.9) (2026-12-04)
 
 ### :repeat: Chores
