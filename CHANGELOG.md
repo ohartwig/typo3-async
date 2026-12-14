@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.6.12](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/compare/v1.6.10...v1.6.12) (2026-12-14)
+
+### :bug: Fixes
+
+* **deps:** update composer packages to ^7.4.26 ([5f0603a](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/commit/5f0603a1d33b13a9797887b9f9ebe18bfd673ac9))
+
+### :repeat: Chores
+
+* **deps:** update dependency registry.ole-hartwig.eu/devops/images/franken-php/ci to v3.4.77-8.5 ([0f34219](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/commit/0f34219139646fa0983a2543bc3028487b1c44f0))
+
 ## [1.6.11](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/compare/v1.6.10...v1.6.11) (2026-12-11)
 
 ### :bug: Fixes
