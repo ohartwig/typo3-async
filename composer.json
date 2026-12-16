@@ -31,7 +31,7 @@
         "symfony/doctrine-messenger": "^7.4.24",
         "symfony/mailer": "^7.4.27",
         "symfony/messenger": "^7.4.27",
-        "symfony/mime": "^7.4.26",
+        "symfony/mime": "^7.4.27",
         "typo3/cms-core": "^14.3"
     },
     "require-dev": {
