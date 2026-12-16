@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.6.13](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/compare/v1.6.12...v1.6.13) (2026-12-16)
+
+### :bug: Fixes
+
+* **deps:** update composer packages to ^7.4.27 ([3897a5f](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/commit/3897a5fa3b95ec2533bcc543d60029af331aba72))
+
+### :repeat: Chores
+
+* **deps:** update lefthook hook images ([1a853ed](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/commit/1a853edb275871aa32390499db6de153dfcf5788))
+
 ## [1.6.12](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/compare/v1.6.10...v1.6.12) (2026-12-14)
 
 ### :bug: Fixes
