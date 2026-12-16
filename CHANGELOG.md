@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.14](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/compare/v1.6.13...v1.6.14) (2026-12-16)
+
+### :bug: Fixes
+
+* **deps:** update dependency symfony/mime to ^7.4.27 [security] ([bf38f7b](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/commit/bf38f7b12a6131d0fec5f85dd6609ccfb7777d55))
+* **deps:** update dependency symfony/mailer to ^7.4.27 [security] ([d82bdfc](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/commit/d82bdfc19df8fbebca2d546e8ec6a84ba2b52035))
+
 ## [1.6.13](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/compare/v1.6.12...v1.6.13) (2026-12-16)
 
 ### :bug: Fixes
