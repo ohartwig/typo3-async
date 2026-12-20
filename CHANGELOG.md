@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.7.0](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/compare/v1.6.14...v1.7.0) (2026-12-20)
+
+### :sparkles: Features
+
+* defer missing image variants to the consumer ([656c3d8](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/commit/656c3d83b70774250f81b5cecb7f8bff102633dc))
+
+### :repeat: Continuous Integrations
+
+* GitHub token for the mirror from OpenBao ([bffc884](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/commit/bffc884fe56ec97e19b6898b9e5e55884a72fef0))
+
 ## [1.6.14](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/compare/v1.6.13...v1.6.14) (2026-12-16)
 
 ### :bug: Fixes
