@@ -6,6 +6,8 @@ namespace Koh\Typo3Async\Infrastructure\Messenger;
 
 use Symfony\Component\Messenger\Event\WorkerRunningEvent;
 use TYPO3\CMS\Core\Attribute\AsEventListener;
+use Koh\Typo3Async\Domain\DeferredImageProcessing;
+use Koh\Typo3Async\Infrastructure\Image\DeferredVariantLedger;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 
 /**
@@ -29,7 +31,11 @@ final class WriteQueueMetrics
 
     private int $writtenAt = 0;
 
-    public function __construct(private readonly ConnectionPool $connectionPool) {}
+    public function __construct(
+        private readonly ConnectionPool $connectionPool,
+        private readonly DeferredImageProcessing $deferred,
+        private readonly DeferredVariantLedger $ledger,
+    ) {}
 
     #[AsEventListener(identifier: 'koh-async/write-queue-metrics')]
     public function __invoke(WorkerRunningEvent $event): void
@@ -46,7 +52,7 @@ final class WriteQueueMetrics
     {
         $this->writtenAt = $now;
         $tmp = $file . '.tmp';
-        if (false !== file_put_contents($tmp, QueueMetrics::render($this->queues($now), $now))) {
+        if (false !== file_put_contents($tmp, QueueMetrics::render($this->queues($now), $now, $this->deferred->isEnabled() ? $this->ledger->figures() : ['count' => 0, 'oldest' => null]))) {
             rename($tmp, $file);
         }
     }

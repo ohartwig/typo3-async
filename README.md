@@ -24,6 +24,9 @@ consumer exists.
 | `QueueImageVariants`, `QueueCroppedReferences` | An image uploaded or replaced, or a file reference saved with a crop, queues `PregenerateImageVariants` -- the uid only. |
 | `PregenerateImageVariantsHandler` | Runs in the consumer and produces the configured variants through `File::process()`, the call Fluid's `ImageViewHelper` ends in, so the page finds them ready. |
 | `koh_async_images` | Doctrine transport, queue `images`. |
+| `DeferredImageProcessor` | Only with `KOH_ASYNC_DEFERRED_IMAGES=1`: a variant missing in a web request becomes a stand-in (the original, in the variant's box) and one `ProduceDeferredVariant` to `koh_async_images_urgent`. See [Deferred variants](#deferred-variants-a-web-image-without-imagemagick). |
+| `ProduceDeferredVariantHandler` | Runs in the consumer: replaces the stand-in with the variant, flushes the pages that showed it (`pageId_<uid>`) and dispatches `DeferredVariantProduced` for an edge cache. |
+| `koh_async_images_urgent` | Doctrine transport, queue `images_urgent`: variants a page is waiting for. Retries like `koh_async_cache`. |
 | `koh_async_cache` | Doctrine transport, queue `cache`, for other extensions (see [Queueing work of your own](#queueing-work-of-your-own)). Nothing here routes to it. |
 | `RecordFailureReason`, `RetryFailedMessage`, `ParkFailedMessage` | The failure path TYPO3 does not register on its own: the exception is recorded, the message retried three times (30 s, 60 s, 120 s, with jitter), then moved to `koh_async_failed` (queue `failed`) instead of being dropped. `koh_async_cache` retries sooner: 5 s, 15 s, 45 s. |
 
@@ -168,6 +171,48 @@ vendor/bin/typo3 koh-async:image-variants:backfill --force  # always
 $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['koh_async']['backfillOnProfileChange'] = true;
 ```
 
+### Deferred variants: a web image without ImageMagick
+
+Off by default. With `KOH_ASYNC_DEFERRED_IMAGES=1` (and `MESSENGER_ASYNC=1`) a
+web request never makes an image variant itself, so the image the web pods run
+needs no ImageMagick, Ghostscript or shell:
+
+- A page meets a variant that is not there: the request writes a stand-in,
+  the processed-file record TYPO3 writes for "use the original", with the
+  variant's width and height, so the layout does not move. The browser scales
+  the original into that box. One message per variant goes to
+  `images_urgent`.
+- Later requests find the stand-in as processed and do not queue again. Each
+  further page that renders it is noted, so it is flushed too.
+- The consumer makes the variant with the stand-in's own instructions, removes
+  the stand-in, flushes the TYPO3 page cache of every page that showed it and
+  dispatches `DeferredVariantProduced(processedFileUid, pageUids)`. Whatever
+  caches those pages further out (an edge cache) listens there.
+- Backend previews go the same way: the backend shows the original, scaled,
+  until the preview exists.
+
+The consumer must read `images_urgent`, and first:
+
+```bash
+MESSENGER_ASYNC=1 KOH_ASYNC_DEFERRED_IMAGES=1 vendor/bin/typo3 messenger:consume \
+  koh_async_images_urgent koh_async_mail koh_async_images koh_async_cache --time-limit=3600
+```
+
+Messenger reads its receivers in the order given, so a waiting page goes before
+a backfill of hundreds of variants. Set the variable on the web pods and the
+consumer together, never on the web pods alone: without a consumer reading
+`images_urgent`, pages stay on the original image.
+
+A stand-in that is still waiting after ten minutes (a parked or lost
+message) is sent again by:
+
+```bash
+vendor/bin/typo3 koh-async:image-variants:requeue-deferred --older-than=600
+```
+
+A variant made this way counts as evidence for the learner, like one made in a
+request: a template asked for it.
+
 ### Run the images queue on its own consumer
 
 One worker reading both queues handles a message to its end before it polls
@@ -263,6 +308,11 @@ koh_async_queue_messages{queue="mail"} 0
 koh_async_queue_oldest_age_seconds{queue="mail"} 0
 koh_async_metrics_timestamp_seconds 1790960000
 ```
+
+With deferred variants on, two more figures: `koh_async_deferred_variants`
+(stand-ins the consumer has not replaced yet) and
+`koh_async_deferred_oldest_age_seconds` (how long the oldest has waited). Both
+are always written, zeros included.
 
 `oldest_age_seconds` counts only messages that are due -- a retry waiting
 for its delay is not overdue. The timestamp comes from the loop itself, so

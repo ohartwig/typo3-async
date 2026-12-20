@@ -15,11 +15,22 @@ final class QueueMetricsTest extends TestCase
     {
         $text = QueueMetrics::render([], 1000);
 
-        foreach (['mail', 'images', 'cache', 'failed'] as $queue) {
+        foreach (['mail', 'images', 'images_urgent', 'cache', 'failed'] as $queue) {
             self::assertStringContainsString("koh_async_queue_messages{queue=\"$queue\"} 0\n", $text);
             self::assertStringContainsString("koh_async_queue_oldest_age_seconds{queue=\"$queue\"} 0\n", $text);
         }
         self::assertStringContainsString("koh_async_metrics_timestamp_seconds 1000\n", $text);
+        self::assertStringContainsString("koh_async_deferred_variants 0\n", $text, 'stand-ins are written even when there are none');
+        self::assertStringContainsString("koh_async_deferred_oldest_age_seconds 0\n", $text);
+    }
+
+    #[Test]
+    public function standInsAreCountedWithTheAgeOfTheOldest(): void
+    {
+        $text = QueueMetrics::render([], 1000, ['count' => 3, 'oldest' => 700]);
+
+        self::assertStringContainsString("koh_async_deferred_variants 3\n", $text);
+        self::assertStringContainsString("koh_async_deferred_oldest_age_seconds 300\n", $text);
     }
 
     #[Test]

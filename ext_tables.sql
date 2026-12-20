@@ -9,3 +9,18 @@ CREATE TABLE tx_kohasync_pregenerated (
 
 	UNIQUE KEY processedfile (processedfile)
 );
+
+#
+# Image variants a request left to the consumer (DeferredImageProcessor): the
+# stand-in record in sys_file_processedfile, and each page that showed it, so
+# the consumer can flush those pages once the variant is made. A row that
+# stays is a variant still missing.
+#
+CREATE TABLE tx_kohasync_deferred (
+	processedfile int(11) unsigned DEFAULT '0' NOT NULL,
+	page int(11) unsigned DEFAULT '0' NOT NULL,
+	crdate int(11) unsigned DEFAULT '0' NOT NULL,
+
+	UNIQUE KEY standin_page (processedfile, page),
+	KEY crdate (crdate)
+);
