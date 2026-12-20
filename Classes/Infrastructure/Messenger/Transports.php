@@ -15,6 +15,8 @@ namespace Koh\Typo3Async\Infrastructure\Messenger;
  *
  *   MAIL    queue `mail`, rendered mails (routed here by this extension)
  *   IMAGES  queue `images`, image variants (routed here by this extension)
+ *   IMAGES_URGENT  queue `images_urgent`, a variant a page is waiting for
+ *           (DeferredImageProcessor); the consumer reads it first
  *   CACHE   queue `cache`, general purpose: short, idempotent work another
  *           extension takes out of the request, such as edge cache purges.
  *           Nothing is routed here by this extension.
@@ -25,6 +27,8 @@ final class Transports
     public const MAIL = 'koh_async_mail';
 
     public const IMAGES = 'koh_async_images';
+
+    public const IMAGES_URGENT = 'koh_async_images_urgent';
 
     public const CACHE = 'koh_async_cache';
 

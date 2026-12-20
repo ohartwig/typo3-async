@@ -15,18 +15,23 @@ namespace Koh\Typo3Async\Infrastructure\Messenger;
  *                                              has waited; 0 when none is due.
  *                                              A retry waiting for its delay
  *                                              is not overdue and not counted.
+ *   koh_async_deferred_variants                stand-ins a request left for the consumer
+ *                                              that it has not replaced yet
+ *   koh_async_deferred_oldest_age_seconds      how long the oldest of them has waited;
+ *                                              0 when there is none
  *   koh_async_metrics_timestamp_seconds        when this was written: a value
  *                                              that stops moving means the
  *                                              consumer loop stopped turning
  */
 final class QueueMetrics
 {
-    public const QUEUES = ['mail', 'images', 'cache', 'failed'];
+    public const QUEUES = ['mail', 'images', 'images_urgent', 'cache', 'failed'];
 
     /**
-     * @param array<string, array{messages: int, oldestDueAt: int|null}> $queues by queue name
+     * @param array<string, array{messages: int, oldestDueAt: int|null}> $queues   by queue name
+     * @param array{count: int, oldest: int|null}                        $deferred stand-ins (DeferredVariantLedger::figures())
      */
-    public static function render(array $queues, int $now): string
+    public static function render(array $queues, int $now, array $deferred = ['count' => 0, 'oldest' => null]): string
     {
         foreach (self::QUEUES as $queue) {
             $queues[$queue] ??= ['messages' => 0, 'oldestDueAt' => null];
@@ -45,6 +50,12 @@ final class QueueMetrics
             $age = null === $figures['oldestDueAt'] ? 0 : max(0, $now - $figures['oldestDueAt']);
             $lines[] = \sprintf('koh_async_queue_oldest_age_seconds{queue="%s"} %d', self::label($queue), $age);
         }
+        $lines[] = '# HELP koh_async_deferred_variants Stand-ins for image variants the consumer has not replaced yet.';
+        $lines[] = '# TYPE koh_async_deferred_variants gauge';
+        $lines[] = \sprintf('koh_async_deferred_variants %d', $deferred['count']);
+        $lines[] = '# HELP koh_async_deferred_oldest_age_seconds Seconds the oldest stand-in has waited; 0 when there is none.';
+        $lines[] = '# TYPE koh_async_deferred_oldest_age_seconds gauge';
+        $lines[] = \sprintf('koh_async_deferred_oldest_age_seconds %d', null === $deferred['oldest'] ? 0 : max(0, $now - $deferred['oldest']));
         $lines[] = '# HELP koh_async_metrics_timestamp_seconds When the consumer last wrote these figures.';
         $lines[] = '# TYPE koh_async_metrics_timestamp_seconds gauge';
         $lines[] = \sprintf('koh_async_metrics_timestamp_seconds %d', $now);

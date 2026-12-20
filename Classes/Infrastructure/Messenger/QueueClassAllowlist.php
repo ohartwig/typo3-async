@@ -12,7 +12,7 @@ namespace Koh\Typo3Async\Infrastructure\Messenger;
  * objects the consumer instantiates, with the umbrella's whole vendor tree as
  * gadget supply. The queue is a trust boundary: an INSERT there is code
  * execution in the consumer. This list keeps it to the classes a message of
- * this extension is made of -- the two message types, Symfony's envelope and
+ * this extension is made of -- the three message types, Symfony's envelope and
  * stamps, a mail and its parts, the dates in its headers, and the flattened
  * exception a parked message carries.
  *
@@ -30,6 +30,7 @@ final class QueueClassAllowlist
     public const DEFAULT_PREFIXES = [
         'Koh\Typo3Async\Infrastructure\Image\PregenerateImageVariants',
         'Koh\Typo3Async\Infrastructure\Image\BackfillImageVariants',
+        'Koh\Typo3Async\Infrastructure\Image\ProduceDeferredVariant',
         'Symfony\Component\Messenger\Envelope',
         'Symfony\Component\Messenger\Stamp\\',
         'Symfony\Component\Mailer\Messenger\SendEmailMessage',
