@@ -180,6 +180,27 @@ final class DeferredVariantsTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function aVariantThatCropsIsMadeInTheRequest(): void
+    {
+        $file = $this->photo();
+        self::renderPage(7);
+
+        $variant = $file->process(ProcessedFile::CONTEXT_IMAGECROPSCALEMASK, ['width' => '100c', 'height' => '50c', 'crop' => null]);
+
+        // A stand-in always leaves a ledger row and a message (see the test
+        // above with the same request): none here means no stand-in, so the
+        // original, which would show what the crop cuts away, is not served.
+        self::assertSame([], $this->rows(DeferredVariantLedger::TABLE), 'no stand-in recorded');
+        self::assertSame([], $this->rows('sys_messenger_messages', ['queue_name' => 'images_urgent']), 'nothing queued');
+        // Where the test system has no image processor, TYPO3 itself falls
+        // back to the original after processing in the request; only with
+        // one does the variant prove it was really made.
+        if ((bool) ($GLOBALS['TYPO3_CONF_VARS']['GFX']['processor_enabled'] ?? false)) {
+            self::assertFalse($variant->usesOriginalFile(), 'made in the request');
+        }
+    }
+
+    #[Test]
     public function aMessageForAStandInThatIsDoneDoesNothing(): void
     {
         $this->get(MessageBusInterface::class)->dispatch(new ProduceDeferredVariant(4711));

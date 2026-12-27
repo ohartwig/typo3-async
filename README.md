@@ -24,7 +24,7 @@ consumer exists.
 | `QueueImageVariants`, `QueueCroppedReferences` | An image uploaded or replaced, or a file reference saved with a crop, queues `PregenerateImageVariants` -- the uid only. |
 | `PregenerateImageVariantsHandler` | Runs in the consumer and produces the configured variants through `File::process()`, the call Fluid's `ImageViewHelper` ends in, so the page finds them ready. |
 | `koh_async_images` | Doctrine transport, queue `images`. |
-| `DeferredImageProcessor` | Only with `KOH_ASYNC_DEFERRED_IMAGES=1`: a variant missing in a web request becomes a stand-in (the original, in the variant's box) and one `ProduceDeferredVariant` to `koh_async_images_urgent`. See [Deferred variants](#deferred-variants-a-web-image-without-imagemagick). |
+| `DeferredImageProcessor` | Only with `KOH_ASYNC_DEFERRED_IMAGES=1`: a variant missing in a web request becomes a stand-in (the original, in the variant's box) and one `ProduceDeferredVariant` to `koh_async_images_urgent`. See [Deferred variants](#deferred-variants-fewer-image-programs-in-the-request). |
 | `ProduceDeferredVariantHandler` | Runs in the consumer: replaces the stand-in with the variant, flushes the pages that showed it (`pageId_<uid>`) and dispatches `DeferredVariantProduced` for an edge cache. |
 | `koh_async_images_urgent` | Doctrine transport, queue `images_urgent`: variants a page is waiting for. Retries like `koh_async_cache`. |
 | `koh_async_cache` | Doctrine transport, queue `cache`, for other extensions (see [Queueing work of your own](#queueing-work-of-your-own)). Nothing here routes to it. |
@@ -171,11 +171,10 @@ vendor/bin/typo3 koh-async:image-variants:backfill --force  # always
 $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['koh_async']['backfillOnProfileChange'] = true;
 ```
 
-### Deferred variants: a web image without ImageMagick
+### Deferred variants: fewer image programs in the request
 
 Off by default. With `KOH_ASYNC_DEFERRED_IMAGES=1` (and `MESSENGER_ASYNC=1`) a
-web request never makes an image variant itself, so the image the web pods run
-needs no ImageMagick, Ghostscript or shell:
+web request makes no image variant that only scales the image:
 
 - A page meets a variant that is not there: the request writes a stand-in,
   the processed-file record TYPO3 writes for "use the original", with the
@@ -190,6 +189,13 @@ needs no ImageMagick, Ghostscript or shell:
   caches those pages further out (an edge cache) listens there.
 - Backend previews go the same way: the backend shows the original, scaled,
   until the preview exists.
+- A variant that hides part of the image is never deferred: a crop area, a
+  mask, or a width or height with `c` (crop to the box). The stand-in is the
+  whole original, so until the consumer is done the page, and any edge cache
+  in front of it, would show what the editor cut away. Those variants are
+  made in the request as before, so the web image still needs ImageMagick
+  (or GraphicsMagick) for them. Pregenerated variants
+  (`koh_async_images`) usually have them ready before a page asks.
 
 The consumer must read `images_urgent`, and first:
 
