@@ -180,6 +180,19 @@ final class DeferredVariantsTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function aVariantThatCropsIsMadeInTheRequest(): void
+    {
+        $file = $this->photo();
+        self::renderPage(7);
+
+        $variant = $file->process(ProcessedFile::CONTEXT_IMAGECROPSCALEMASK, ['width' => '100c', 'height' => '50c', 'crop' => null]);
+
+        self::assertFalse($variant->usesOriginalFile(), 'no stand-in: the original would show what the crop cuts away');
+        self::assertSame([], $this->rows('sys_messenger_messages', ['queue_name' => 'images_urgent']));
+        self::assertSame([], $this->rows(DeferredVariantLedger::TABLE));
+    }
+
+    #[Test]
     public function aMessageForAStandInThatIsDoneDoesNothing(): void
     {
         $this->get(MessageBusInterface::class)->dispatch(new ProduceDeferredVariant(4711));

@@ -34,6 +34,71 @@ final class DeferralRulesTest extends TestCase
     }
 
     #[Test]
+    public function aVariantThatHidesPartOfTheImageIsNotDeferred(): void
+    {
+        self::assertFalse(DeferralRules::defers('Image', 'CropScaleMask', 'jpg', 4000, 3000, false, true, true));
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>}>
+     */
+    public static function hiding(): iterable
+    {
+        yield 'a crop area' => [['crop' => new class {
+            public function isEmpty(): bool
+            {
+                return false;
+            }
+        }]];
+        yield 'a crop given as a string' => [['crop' => '{"x":0.1,"y":0,"width":0.5,"height":1}']];
+        yield 'a crop given as an array' => [['crop' => ['x' => 10]]];
+        yield 'an object without isEmpty()' => [['crop' => new \stdClass()]];
+        yield 'a mask' => [['maskImages' => ['m_mask' => 'mask.png']]];
+        yield 'width cropped to the box' => [['width' => '300c']];
+        yield 'height cropped with an offset' => [['height' => '200c-50']];
+        yield 'width cropped, capital C' => [['width' => '300C+20']];
+    }
+
+    /**
+     * @param array<string, mixed> $configuration
+     */
+    #[Test]
+    #[DataProvider('hiding')]
+    public function cropsMasksAndBoxCropsHidePartOfTheImage(array $configuration): void
+    {
+        self::assertTrue(DeferralRules::hidesPartOfTheImage($configuration));
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>}>
+     */
+    public static function showingAll(): iterable
+    {
+        yield 'nothing set' => [[]];
+        yield 'a template profile without crop' => [['width' => 100, 'height' => null, 'crop' => null]];
+        yield 'an empty crop area' => [['crop' => new class {
+            public function isEmpty(): bool
+            {
+                return true;
+            }
+        }]];
+        yield 'an empty crop string' => [['crop' => ' ']];
+        yield 'max width and height' => [['width' => '300m', 'height' => '200m']];
+        yield 'plain numbers as strings' => [['width' => '300', 'maxHeight' => '200']];
+        yield 'no mask' => [['maskImages' => []]];
+    }
+
+    /**
+     * @param array<string, mixed> $configuration
+     */
+    #[Test]
+    #[DataProvider('showingAll')]
+    public function scalingAloneShowsTheWholeImage(array $configuration): void
+    {
+        self::assertFalse(DeferralRules::hidesPartOfTheImage($configuration));
+    }
+
+    #[Test]
     #[DataProvider('notDeferred')]
     public function everythingElseIsLeftToTypo3(string $type, string $name, string $extension, int $width, int $height, bool $exists, bool $web): void
     {

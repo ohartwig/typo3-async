@@ -58,6 +58,7 @@ final class DeferredImageProcessor implements ProcessorInterface
             (int) $source->getProperty('height'),
             $source->getStorage()->getProcessingFolder($source)->hasFile($task->getTargetFileName()),
             null !== self::webRequest(),
+            DeferralRules::hidesPartOfTheImage($task->getConfiguration()),
         );
     }
 
