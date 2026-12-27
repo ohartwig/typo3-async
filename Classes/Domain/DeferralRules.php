@@ -71,7 +71,8 @@ final class DeferralRules
         } elseif (null !== $crop && false !== $crop && [] !== $crop) {
             return true;
         }
-        if (!empty($configuration['maskImages'])) {
+        $mask = $configuration['maskImages'] ?? null;
+        if (null !== $mask && false !== $mask && '' !== $mask && [] !== $mask) {
             return true;
         }
         foreach (['width', 'height'] as $side) {
