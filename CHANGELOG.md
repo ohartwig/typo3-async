@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.7.1](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/compare/v1.7.0...v1.7.1) (2026-12-27)
+
+### :bug: Fixes
+
+* **images:** strict check for a mask set instead of empty() ([8538f82](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/commit/8538f82350a6a0f5bff8cef5093cfb0d0a433df3))
+* **images:** no stand-in for a variant that crops or masks ([3318928](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/commit/331892856354c98c36a47cb5c370d69367eabbce))
+
+### :white_check_mark: Tests
+
+* **deferred:** prove the crop case by the missing stand-in record ([1936ec4](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/commit/1936ec4541f4ec581f6c26720026f53161bc8261))
+
+### :repeat: Continuous Integrations
+
+* make security scanning a gate on this Tier A repository (I-804) ([cd0a403](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/commit/cd0a4035ae9b374fadae0f866648a7d47964040b))
+
+### :repeat: Chores
+
+* **deps:** update lefthook hook images ([8ce7140](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/commit/8ce7140a018b52c11c1459d98c8ad3ba960663b6))
+* **deps:** update dependency registry.ole-hartwig.eu/devops/images/franken-php/ci to v3.4.143-8.5 ([c8ed00f](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/commit/c8ed00f17ab12a09fce5f2212344597fdce92eef))
+
 ## [1.7.0](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/compare/v1.6.14...v1.7.0) (2026-12-20)
 
 ### :sparkles: Features
