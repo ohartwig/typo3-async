@@ -9,6 +9,7 @@ use Koh\Typo3Async\Infrastructure\Image\ProduceDeferredVariant;
 use Koh\Typo3Async\Infrastructure\Image\BackfillImageVariants;
 use Koh\Typo3Async\Infrastructure\Image\PregenerateImageVariants;
 use Koh\Typo3Async\Infrastructure\Image\QueueCroppedReferences;
+use Koh\Typo3Async\Infrastructure\Messenger\QueueClassAllowlist;
 use Symfony\Component\Mailer\Messenger\SendEmailMessage;
 
 defined('TYPO3') or exit;
@@ -21,6 +22,12 @@ if (AsyncMode::fromEnvironment()->isEnabled()) {
     $GLOBALS['TYPO3_CONF_VARS']['SYS']['messenger']['routing'][SendEmailMessage::class] = 'koh_async_mail';
     $GLOBALS['TYPO3_CONF_VARS']['SYS']['messenger']['routing'][PregenerateImageVariants::class] = 'koh_async_images';
     $GLOBALS['TYPO3_CONF_VARS']['SYS']['messenger']['routing'][BackfillImageVariants::class] = 'koh_async_images';
+    // koh/content-provenance: the work that needs c2patool and exiftool
+    // (Vaquita S10). By name, so this extension does not depend on it; a
+    // route for a class nobody sends costs nothing.
+    foreach (QueueClassAllowlist::PROVENANCE_MESSAGES as $message) {
+        $GLOBALS['TYPO3_CONF_VARS']['SYS']['messenger']['routing'][$message] = 'koh_async_images';
+    }
 }
 
 // A missing variant is left to the consumer (DeferredImageProcessor) only
