@@ -142,4 +142,16 @@ final class AllowlistedPhpSerializerTest extends TestCase
         self::assertFalse($list->allows('Koh\Typo3Async\Infrastructure\Image\QueueImageVariants'), 'only the message, not the extension');
         self::assertSame([], $list->refused('garbage'), 'what does not unserialize is left to the parent to refuse');
     }
+
+    #[Test]
+    public function theProvenanceMessagesAreAllowedAndNothingElseOfThatExtension(): void
+    {
+        $list = new QueueClassAllowlist();
+
+        foreach (QueueClassAllowlist::PROVENANCE_MESSAGES as $message) {
+            self::assertTrue($list->allows($message), $message);
+        }
+        self::assertFalse($list->allows('Koh\ContentProvenance\Application\Service\StoredFileWriteBack'));
+        self::assertFalse($list->allows('Koh\ContentProvenance\Application\Message\Other'));
+    }
 }

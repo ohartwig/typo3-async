@@ -6,6 +6,7 @@ namespace Koh\Typo3Async\Tests\Functional;
 
 use Koh\Typo3Async\Domain\AsyncMode;
 use Koh\Typo3Async\Infrastructure\Mail\AsyncMailer;
+use Koh\Typo3Async\Infrastructure\Messenger\QueueClassAllowlist;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Mime\Email;
@@ -63,6 +64,14 @@ final class AsyncMailTest extends FunctionalTestCase
     {
         return $this->get(ConnectionPool::class)->getConnectionForTable('sys_messenger_messages')
             ->select(['*'], 'sys_messenger_messages', ['queue_name' => $queue])->fetchAllAssociative();
+    }
+
+    #[Test]
+    public function theProvenanceWorkGoesToTheImagesQueue(): void
+    {
+        foreach (QueueClassAllowlist::PROVENANCE_MESSAGES as $message) {
+            self::assertSame('koh_async_images', $GLOBALS['TYPO3_CONF_VARS']['SYS']['messenger']['routing'][$message] ?? null, $message);
+        }
     }
 
     #[Test]
