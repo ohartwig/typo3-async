@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.9.0](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/compare/v1.8.0...v1.9.0) (2026-12-29)
+
+### :sparkles: Features
+
+* **messenger:** route the asset inspection too ([5cac3ee](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/commit/5cac3ee4094edced65af9cd445101b50ac7db3fe))
+* **messenger:** route the provenance work to the images queue ([d5f7207](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/commit/d5f72071494645b6856277ca4924353bd78bacad))
+
 ## [1.8.0](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/compare/v1.7.1...v1.8.0) (2026-12-29)
 
 ### :sparkles: Features
