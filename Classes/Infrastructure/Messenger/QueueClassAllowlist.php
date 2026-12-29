@@ -12,7 +12,7 @@ namespace Koh\Typo3Async\Infrastructure\Messenger;
  * objects the consumer instantiates, with the umbrella's whole vendor tree as
  * gadget supply. The queue is a trust boundary: an INSERT there is code
  * execution in the consumer. This list keeps it to the classes a message of
- * this extension is made of -- the three message types, the three of
+ * this extension is made of -- the three message types, the four of
  * koh/content-provenance, Symfony's envelope and
  * stamps, a mail and its parts, the dates in its headers, and the flattened
  * exception a parked message carries.
@@ -37,6 +37,7 @@ final class QueueClassAllowlist
         'Koh\ContentProvenance\Application\Message\DetectFileProvenance',
         'Koh\ContentProvenance\Application\Message\EmbedFileProvenance',
         'Koh\ContentProvenance\Application\Message\SignDerivativeFile',
+        'Koh\ContentProvenance\Application\Message\InspectAsset',
     ];
 
     /** @var list<string> */
