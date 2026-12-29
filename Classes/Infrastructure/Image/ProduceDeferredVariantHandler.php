@@ -25,7 +25,8 @@ use TYPO3\CMS\Core\Resource\ProcessedFileRepository;
  *
  * Idempotent: a stand-in the ledger no longer knows is done, and a row that
  * no longer is a stand-in (its identifier is not the original's any more) is
- * left alone. A record or original deleted in between is not an error. Any
+ * left alone. A placeholder file (NeutralPlaceholder) is deleted with its row.
+ * A record or original deleted in between is not an error. Any
  * other failure propagates, so the worker retries and finally parks the message.
  */
 final class ProduceDeferredVariantHandler
@@ -61,7 +62,7 @@ final class ProduceDeferredVariantHandler
             return;
         }
         $original = $standIn->getOriginalFile();
-        if ($original->isMissing() || !$standIn->usesOriginalFile()) {
+        if ($original->isMissing() || !NeutralPlaceholder::isStandIn($standIn)) {
             $this->ledger->forget($uid);
 
             return;
@@ -69,6 +70,9 @@ final class ProduceDeferredVariantHandler
         $taskType = $standIn->getTaskIdentifier();
         $instructions = $standIn->getProcessingConfiguration();
 
+        if (!$standIn->usesOriginalFile() && $standIn->exists()) {
+            $standIn->delete(true);
+        }
         $this->processedFiles->removeByUids([$uid]);
         $this->context->setAspect('fileProcessing', new FileProcessingAspect(false));
         $original->process($taskType, $instructions);

@@ -23,7 +23,9 @@ use TYPO3\CMS\Core\Resource\Processing\TaskInterface;
  * writes for "use the original file" (setUsesOriginalFile), with the target
  * width and height, so the page lays out as it will with the real variant
  * and the browser scales the original into that box. The next request finds
- * the record as processed and does not come here again. The stand-in is noted
+ * the record as processed and does not come here again. A variant that hides
+ * part of the image gets a neutral placeholder file instead of the original
+ * (NeutralPlaceholder), with the same size. The stand-in is noted
  * in DeferredVariantLedger with the page that showed it, and one message per
  * stand-in goes to `images_urgent`, which the consumer reads before anything
  * else. ProduceDeferredVariantHandler replaces the stand-in with the variant
@@ -59,6 +61,7 @@ final class DeferredImageProcessor implements ProcessorInterface
             $source->getStorage()->getProcessingFolder($source)->hasFile($task->getTargetFileName()),
             null !== self::webRequest(),
             DeferralRules::hidesPartOfTheImage($task->getConfiguration()),
+            NeutralPlaceholder::supports($task->getTargetFileExtension()),
         );
     }
 
@@ -72,11 +75,20 @@ final class DeferredImageProcessor implements ProcessorInterface
             $dimension = new ImageDimension(max(1, (int) $source->getProperty('width')), max(1, (int) $source->getProperty('height')));
         }
         $standIn = $task->getTargetFile();
-        $standIn->setUsesOriginalFile();
+        if (DeferralRules::hidesPartOfTheImage($task->getConfiguration())) {
+            // Never the original: it shows what the crop or mask leaves out.
+            $standIn->setName(NeutralPlaceholder::nameFor($task->getTargetFileName()));
+            $placeholder = NeutralPlaceholder::draw($dimension->getWidth(), $dimension->getHeight(), $task->getTargetFileExtension());
+            $size = (int) filesize($placeholder);
+            $standIn->updateWithLocalFile($placeholder);
+        } else {
+            $standIn->setUsesOriginalFile();
+            $size = $source->getSize();
+        }
         $standIn->updateProperties([
             'width' => $dimension->getWidth(),
             'height' => $dimension->getHeight(),
-            'size' => $source->getSize(),
+            'size' => $size,
             'checksum' => $task->getConfigurationChecksum(),
         ]);
         // Persisted here, not only by the FileProcessingService afterwards:
