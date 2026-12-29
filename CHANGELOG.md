@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.8.0](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/compare/v1.7.1...v1.8.0) (2026-12-29)
+
+### :sparkles: Features
+
+* **deferred:** a cropped variant waits behind a neutral placeholder ([45a5f75](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/commit/45a5f75e590a3c7828fab9abd39b543c0d63f00e))
+
+### :repeat: Chores
+
+* **deps:** update dependency registry.ole-hartwig.eu/devops/images/franken-php/ci to v3.5.18-8.5 ([99f5e49](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/commit/99f5e49dc905961a89d298a4bfe87fd3e6649d5d))
+
 ## [1.7.1](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/compare/v1.7.0...v1.7.1) (2026-12-27)
 
 ### :bug: Fixes
