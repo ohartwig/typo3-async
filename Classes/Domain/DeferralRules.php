@@ -18,12 +18,13 @@ namespace Koh\Typo3Async\Domain;
  *    which needs no external program.
  *  - Outside a web request (CLI, the consumer itself): there the variant is
  *    simply made.
- *  - A variant that hides part of the image: a crop area, a mask, or a
- *    width or height with "c" (crop to the box). The stand-in is the whole
- *    original, so until the consumer is done the page -- and an edge cache
- *    in front of it -- would show what the editor cut away. Those variants
- *    are made in the request, as without deferral (owner decision
- *    2026-12-27).
+ *  - A variant that hides part of the image (a crop area, a mask, or a
+ *    width or height with "c", crop to the box) where no neutral
+ *    placeholder can be drawn for its format. The original would show what
+ *    the editor cut away, so such a variant gets a placeholder as its
+ *    stand-in (owner decision 2026-12-29, NeutralPlaceholder) and, where
+ *    there is none, is made in the request as without deferral (owner
+ *    decision 2026-12-27).
  */
 final class DeferralRules
 {
@@ -38,9 +39,10 @@ final class DeferralRules
         bool $targetExists,
         bool $inWebRequest,
         bool $hidesPartOfTheImage = false,
+        bool $placeholderAvailable = false,
     ): bool {
         return $inWebRequest
-            && !$hidesPartOfTheImage
+            && (!$hidesPartOfTheImage || $placeholderAvailable)
             && 'Image' === $taskType
             && \in_array($taskName, self::TASK_NAMES, true)
             && 'svg' !== strtolower($extension)

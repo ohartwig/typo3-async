@@ -36,7 +36,7 @@ final class NotePagesShowingStandIns
         $request = $GLOBALS['TYPO3_REQUEST'] ?? null;
         $page = DeferredImageProcessor::pageOf($request instanceof ServerRequestInterface ? $request : null);
         $processed = $event->getProcessedFile();
-        if (0 === $page || !$processed->isPersisted() || !$processed->usesOriginalFile()) {
+        if (0 === $page || !$processed->isPersisted() || !NeutralPlaceholder::isStandIn($processed)) {
             return;
         }
         $this->ledger->alsoShownOn($processed->getUid(), $page, time());

@@ -7,6 +7,7 @@ namespace Koh\Typo3Async\Tests\Functional;
 use Koh\Typo3Async\Domain\AsyncMode;
 use Koh\Typo3Async\Domain\DeferredImageProcessing;
 use Koh\Typo3Async\Infrastructure\Image\DeferredVariantLedger;
+use Koh\Typo3Async\Infrastructure\Image\NeutralPlaceholder;
 use Koh\Typo3Async\Infrastructure\Image\ProduceDeferredVariant;
 use Koh\Typo3Async\Infrastructure\Messenger\WriteQueueMetrics;
 use GuzzleHttp\Psr7\ServerRequest;
@@ -23,8 +24,9 @@ use TYPO3\CMS\Core\Resource\StorageRepository;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
 /**
- * A request that meets a missing variant writes a stand-in and leaves the
- * variant to the consumer; the consumer replaces it and flushes the pages that
+ * A request that meets a missing variant writes a stand-in (the original, or
+ * a neutral placeholder for a variant that crops) and leaves the variant to
+ * the consumer; the consumer replaces it and flushes the pages that
  * showed it. TYPO3's image processor is off here (GFX processor_enabled), so
  * no ImageMagick is needed: what is tested is who processes and when, and the
  * consumer's LocalImageProcessor then answers "use the original" like any
@@ -180,24 +182,53 @@ final class DeferredVariantsTest extends FunctionalTestCase
     }
 
     #[Test]
-    public function aVariantThatCropsIsMadeInTheRequest(): void
+    public function aVariantThatCropsGetsANeutralPlaceholderNotTheOriginal(): void
     {
         $file = $this->photo();
         self::renderPage(7);
 
-        $variant = $file->process(ProcessedFile::CONTEXT_IMAGECROPSCALEMASK, ['width' => '100c', 'height' => '50c', 'crop' => null]);
+        $standIn = $file->process(ProcessedFile::CONTEXT_IMAGECROPSCALEMASK, ['width' => '100c', 'height' => '50c', 'crop' => null]);
 
-        // A stand-in always leaves a ledger row and a message (see the test
-        // above with the same request): none here means no stand-in, so the
-        // original, which would show what the crop cuts away, is not served.
-        self::assertSame([], $this->rows(DeferredVariantLedger::TABLE), 'no stand-in recorded');
-        self::assertSame([], $this->rows('sys_messenger_messages', ['queue_name' => 'images_urgent']), 'nothing queued');
-        // Where the test system has no image processor, TYPO3 itself falls
-        // back to the original after processing in the request; only with
-        // one does the variant prove it was really made.
-        if ((bool) ($GLOBALS['TYPO3_CONF_VARS']['GFX']['processor_enabled'] ?? false)) {
-            self::assertFalse($variant->usesOriginalFile(), 'made in the request');
-        }
+        self::assertFalse($standIn->usesOriginalFile(), 'never the original: it shows what the crop cuts away');
+        self::assertNotSame($file->getPublicUrl(), $standIn->getPublicUrl());
+        self::assertTrue(NeutralPlaceholder::isPlaceholderName($standIn->getName()), 'a name of its own, so no cache keeps it for the variant');
+        self::assertSame(100, (int) $standIn->getProperty('width'));
+        self::assertSame(50, (int) $standIn->getProperty('height'));
+        $local = $standIn->getForLocalProcessing(false);
+        $size = getimagesize($local);
+        self::assertIsArray($size);
+        self::assertSame([100, 50, 'image/png'], [$size[0], $size[1], $size['mime']]);
+        $image = imagecreatefrompng($local);
+        self::assertNotFalse($image);
+        self::assertSame(0xE6E6E6, imagecolorat($image, 50, 25) & 0xFFFFFF, 'neutral grey');
+        self::assertCount(1, $this->rows('sys_messenger_messages', ['queue_name' => 'images_urgent']));
+        self::assertCount(1, $this->rows(DeferredVariantLedger::TABLE, ['processedfile' => $standIn->getUid(), 'page' => 7]));
+
+        // The next page is noted as well.
+        self::renderPage(9);
+        $again = $file->process(ProcessedFile::CONTEXT_IMAGECROPSCALEMASK, ['width' => '100c', 'height' => '50c', 'crop' => null]);
+        self::assertSame($standIn->getUid(), $again->getUid());
+        self::assertSame([7, 9], $this->get(DeferredVariantLedger::class)->pagesOf($standIn->getUid()));
+    }
+
+    #[Test]
+    public function theConsumerReplacesThePlaceholderAndDeletesItsFile(): void
+    {
+        $file = $this->photo();
+        self::renderPage(7);
+        $standIn = $file->process(ProcessedFile::CONTEXT_IMAGECROPSCALEMASK, ['width' => '100c', 'height' => '50c', 'crop' => null]);
+        $identifier = $standIn->getIdentifier();
+        $storage = $file->getStorage();
+        self::assertTrue($storage->hasFile($identifier));
+
+        $this->consumeUrgent();
+
+        self::assertSame([], $this->rows('sys_file_processedfile', ['uid' => $standIn->getUid()]), 'the stand-in is gone');
+        self::assertFalse($storage->hasFile($identifier), 'and its file');
+        self::assertSame([], $this->rows(DeferredVariantLedger::TABLE), 'nothing waits any more');
+        $rows = $this->rows('sys_file_processedfile', ['original' => $file->getUid()]);
+        self::assertCount(1, $rows, 'replaced by what the consumer made');
+        self::assertFalse(NeutralPlaceholder::isPlaceholderName((string) $rows[0]['name']));
     }
 
     #[Test]

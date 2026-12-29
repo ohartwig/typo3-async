@@ -37,6 +37,7 @@ final class DeferralRulesTest extends TestCase
     public function aVariantThatHidesPartOfTheImageIsNotDeferred(): void
     {
         self::assertFalse(DeferralRules::defers('Image', 'CropScaleMask', 'jpg', 4000, 3000, false, true, true));
+        self::assertTrue(DeferralRules::defers('Image', 'CropScaleMask', 'jpg', 4000, 3000, false, true, true, true), 'with a placeholder for its format');
     }
 
     /**
