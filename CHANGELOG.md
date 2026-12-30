@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.9.3](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/compare/v1.9.2...v1.9.3) (2026-12-30)
+
+### :repeat: Chores
+
+* **deps:** update dependency symfony/dependency-injection to ^7.4.28 ([0388d7e](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/commit/0388d7ec3e483bd9510e0ff452e07dc114315553))
+
 ## [1.9.2](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/compare/v1.9.1...v1.9.2) (2026-12-30)
 
 ### :bug: Fixes
