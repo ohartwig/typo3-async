@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.9.1](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/compare/v1.9.0...v1.9.1) (2026-12-30)
+
+### :bug: Fixes
+
+* **deps:** update composer packages to ^7.4.28 ([ce91457](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/commit/ce914571d5613ae1501d2c873e1e6d2412f5b98a))
+
 ## [1.9.0](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/compare/v1.8.0...v1.9.0) (2026-12-29)
 
 ### :sparkles: Features
