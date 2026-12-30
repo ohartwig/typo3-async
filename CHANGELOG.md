@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.9.2](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/compare/v1.9.1...v1.9.2) (2026-12-30)
+
+### :bug: Fixes
+
+* **deps:** update dependency symfony/mailer to ^7.4.28 ([001fdb1](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/commit/001fdb184b559e76cae87b2f0d589cfa151e9062))
+
 ## [1.9.1](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/compare/v1.9.0...v1.9.1) (2026-12-30)
 
 ### :bug: Fixes
