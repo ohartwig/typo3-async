@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.9.4](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/compare/v1.9.3...v1.9.4) (2026-12-31)
+
+### :bug: Fixes
+
+* **deps:** update dependency symfony/messenger to ^7.4.28 ([f18c1ea](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/commit/f18c1ea87d1d41d27b117318e35d1b5f01c911f8))
+
 ## [1.9.3](https://git.ole-hartwig.eu/ai-ready-platform/platform/typo3-async/compare/v1.9.2...v1.9.3) (2026-12-30)
 
 ### :repeat: Chores
